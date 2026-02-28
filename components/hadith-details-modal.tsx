@@ -1,9 +1,10 @@
 "use client"
 
 import { motion, AnimatePresence } from "framer-motion"
-import { X, BookOpen, Users, Link2, CheckCircle, ScrollText, FileText, ExternalLink, ShieldCheck, ShieldX, ShieldAlert, AlertTriangle, Scale } from "lucide-react"
+import { X, BookOpen, Users, Link2, CheckCircle, ScrollText, FileText, ExternalLink, ShieldCheck, ShieldX, ShieldAlert, AlertTriangle, Scale, QrCode } from "lucide-react"
 import type { HadithData } from "@/types/hadith"
 import { Button } from "@/components/ui/button"
+import { QRCode } from "@/components/qr-code"
 
 interface HadithDetailsModalProps {
   hadith: HadithData | null
