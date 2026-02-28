@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={`${notoKufiArabic.variable} font-sans antialiased`}>
+      <body className={`${notoKufiArabic.variable} font-sans antialiased`} suppressHydrationWarning>
         {children}
         <Analytics />
       </body>
