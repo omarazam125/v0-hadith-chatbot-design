@@ -1,14 +1,23 @@
-import {
-  consumeStream,
-  convertToModelMessages,
-  streamText,
-  UIMessage,
-} from 'ai'
-
 export const maxDuration = 30
 
 // بيانات الأحاديث المخزنة
-const HADITH_DATABASE = {
+const HADITH_DATABASE: Record<string, {
+  topic: string
+  videoUrl: string
+  hadith: {
+    text: string
+    narrator: string
+    source: string
+    grade: string
+    type: string
+    explanation: string
+    chainOfNarrators: string
+    vocabularyExplanation: Record<string, string>
+    books: Array<{ name: string; number: string }>
+    scholars: string[]
+    links: Array<{ title: string; url: string }>
+  }
+}> = {
   الصدق: {
     topic: "الصدق",
     videoUrl: "/videos/sidq.mp4",
@@ -42,7 +51,7 @@ const HADITH_DATABASE = {
 }
 
 function detectTopic(message: string): string | null {
-  const topics = {
+  const topics: Record<string, string[]> = {
     الصدق: ["صدق", "الصدق", "الكذب", "صادق"],
     الزكاة: ["زكاة", "الزكاة", "صدقة"],
     الصلاة: ["صلاة", "الصلاة", "صلي"],
@@ -58,57 +67,116 @@ function detectTopic(message: string): string | null {
   return null
 }
 
+// Simple response generator without AI
+function generateResponse(userText: string, topic: string | null): string {
+  // Check for greetings
+  const greetings = ["سلام", "السلام", "مرحبا", "اهلا", "أهلا", "هلا", "صباح", "مساء"]
+  const isGreeting = greetings.some(g => userText.includes(g))
+  
+  if (isGreeting) {
+    return "وعليكم السلام ورحمة الله وبركاته! أهلاً بك في تطبيق حديث. أنا هنا لمساعدتك في البحث عن الأحاديث النبوية الشريفة وشرحها والتحقق من صحتها. كيف يمكنني مساعدتك اليوم؟"
+  }
+  
+  // Check for thanks
+  const thanks = ["شكر", "جزاك", "بارك"]
+  const isThanks = thanks.some(t => userText.includes(t))
+  
+  if (isThanks) {
+    return "وإياك، بارك الله فيك! هل تريد البحث عن حديث آخر؟"
+  }
+  
+  // If asking about hadith with a topic we have
+  if (topic && HADITH_DATABASE[topic]) {
+    const hadith = HADITH_DATABASE[topic].hadith
+    return `وجدت لك حديثاً صحيحاً عن ${topic}:\n\nقال رسول الله ﷺ: "${hadith.text.slice(0, 100)}..."\n\nالراوي: ${hadith.narrator}\nالدرجة: ${hadith.grade}\n\nاضغط على بطاقة الحديث أدناه لمعرفة المزيد من التفاصيل.`
+  }
+  
+  // If asking about hadith topic we don't have
+  if (topic) {
+    return `أبحث لك عن حديث في موضوع ${topic}... للأسف لم أجد حديثاً محفوظاً في قاعدة البيانات حالياً لهذا الموضوع. جاري إضافة المزيد من الأحاديث قريباً إن شاء الله.`
+  }
+  
+  // Questions about how to use
+  const howTo = ["كيف", "طريقة", "استخدم", "أستخدم"]
+  const isHowTo = howTo.some(h => userText.includes(h))
+  
+  if (isHowTo) {
+    return "يمكنك استخدام التطبيق بعدة طرق:\n\n1. اكتب موضوع الحديث الذي تبحث عنه (مثل: الصدق، الزكاة، بر الوالدين)\n2. اطلب التحقق من صحة حديث معين\n3. اسأل عن شرح حديث\n\nجرب الآن! مثلاً اكتب: 'أعطني حديث عن الصدق'"
+  }
+  
+  // Default response
+  return "أهلاً بك! يمكنك أن تسألني عن أي حديث نبوي شريف. جرب أن تكتب:\n- أعطني حديث عن الصدق\n- ما هي أحاديث الزكاة\n- حديث عن بر الوالدين\n\nوسأبحث لك عن الحديث مع تفاصيله الكاملة."
+}
+
 export async function POST(req: Request) {
-  const { messages }: { messages: UIMessage[] } = await req.json()
+  const { messages } = await req.json()
   
   // Get the last user message
   const lastMessage = messages[messages.length - 1]
-  const userText = lastMessage?.parts?.find(p => p.type === 'text')?.text || ''
+  let userText = ''
   
-  // Detect topic and get hadith data
+  // Handle both formats (parts array or direct content)
+  if (lastMessage?.parts && Array.isArray(lastMessage.parts)) {
+    userText = lastMessage.parts
+      .filter((p: { type: string }) => p.type === 'text')
+      .map((p: { text: string }) => p.text)
+      .join('')
+  } else if (lastMessage?.content) {
+    userText = lastMessage.content
+  }
+  
+  // Detect topic and generate response
   const topic = detectTopic(userText)
-  const hadithData = topic ? HADITH_DATABASE[topic as keyof typeof HADITH_DATABASE] : null
+  const hadithData = topic ? HADITH_DATABASE[topic] : null
+  const responseText = generateResponse(userText, topic)
   
-  // Create system prompt for hadith specialist
-  const systemPrompt = `أنت عالم في الحديث النبوي الشريف، متخصص في علم مصطلح الحديث وتخريج الأحاديث.
-  
-مهمتك:
-1. الإجابة على أسئلة المستخدمين حول الأحاديث النبوية
-2. توضيح صحة الأحاديث ودرجتها
-3. شرح معاني الأحاديث وغريب ألفاظها
-4. ذكر مصادر الأحاديث وتخريجها
-
-${hadithData ? `
-معلومات الحديث المطلوب:
-الموضوع: ${hadithData.topic}
-المتن: ${hadithData.hadith.text}
-الراوي: ${hadithData.hadith.narrator}
-التخريج: ${hadithData.hadith.source}
-الدرجة: ${hadithData.hadith.grade}
-
-أجب بطريقة مختصرة أولاً ثم أشر إلى أن المستخدم يمكنه الضغط على الحديث لمعرفة المزيد من التفاصيل.
-` : 'أجب على سؤال المستخدم حول الأحاديث النبوية بأفضل ما لديك من علم.'}
-
-أجب باللغة العربية الفصحى بأسلوب واضح ومختصر.`
-
-  const result = streamText({
-    model: 'openai/gpt-4o-mini',
-    system: systemPrompt,
-    messages: await convertToModelMessages(messages),
-    abortSignal: req.signal,
+  // Create a streaming response
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream({
+    async start(controller) {
+      // Send the response as SSE chunks
+      const responseMessage = {
+        type: 'assistant-message',
+        message: {
+          id: Date.now().toString(),
+          role: 'assistant',
+          parts: [{ type: 'text', text: responseText }],
+        }
+      }
+      
+      // Send message start
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'message-start' })}\n\n`))
+      
+      // Stream text character by character for effect
+      for (let i = 0; i < responseText.length; i += 5) {
+        const chunk = responseText.slice(i, i + 5)
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text-delta', delta: chunk })}\n\n`))
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+      
+      // Send finish
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'finish', finishReason: 'stop' })}\n\n`))
+      
+      // Add hadith metadata if available
+      if (hadithData) {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ 
+          type: 'hadith-data', 
+          topic: hadithData.topic,
+          videoUrl: hadithData.videoUrl,
+          hadith: hadithData.hadith 
+        })}\n\n`))
+      }
+      
+      controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+      controller.close()
+    }
   })
 
-  // Add hadith metadata to the response headers
-  const headers: Record<string, string> = {}
-  if (hadithData) {
-    headers['X-Hadith-Topic'] = hadithData.topic
-    headers['X-Hadith-Video'] = hadithData.videoUrl
-    headers['X-Hadith-Data'] = encodeURIComponent(JSON.stringify(hadithData.hadith))
-  }
-
-  return result.toUIMessageStreamResponse({
-    originalMessages: messages,
-    headers,
-    consumeSseStream: consumeStream,
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+    },
   })
 }
