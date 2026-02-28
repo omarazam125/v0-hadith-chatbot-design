@@ -54,7 +54,7 @@ export function LandingPage({ onTransition }: LandingPageProps) {
               alt="حديث"
               width={200}
               height={100}
-              className="relative z-10 drop-shadow-2xl"
+              className="relative z-10 drop-shadow-2xl w-auto h-auto"
               priority
             />
           </div>

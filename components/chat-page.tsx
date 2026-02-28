@@ -55,14 +55,13 @@ export function ChatPage() {
 
         <h1 className="text-lg font-semibold text-foreground">حديث</h1>
 
-        <div className="w-10 h-10 relative">
-          <Image
-            src="/images/hadith-logo.png"
-            alt="حديث"
-            fill
-            className="object-contain"
-          />
-        </div>
+        <Image
+          src="/images/hadith-logo.png"
+          alt="حديث"
+          width={40}
+          height={40}
+          className="object-contain w-auto h-auto"
+        />
       </header>
 
       {/* Main Content */}
