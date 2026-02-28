@@ -60,19 +60,29 @@ const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> 
 }
 
 function detectTopic(message: string): string | null {
-  const topics = {
-    الصدق: ["صدق", "الصدق", "الكذب", "صادق"],
-    الزكاة: ["زكاة", "الزكاة", "صدقة"],
-    الصلاة: ["صلاة", "الصلاة", "صلي"],
-    الصوم: ["صوم", "الصوم", "صيام", "رمضان"],
-    "بر الوالدين": ["والدين", "الوالدين", "أم", "أب", "بر"]
+  // Normalize Arabic text - remove diacritics and normalize alef variants
+  const normalizedMessage = message
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ؤ]/g, 'و')
+    .replace(/[ئ]/g, 'ي')
+    .replace(/[ة]/g, 'ه')
+    .replace(/[\u064B-\u065F]/g, '') // Remove Arabic diacritics (tashkeel)
+  
+  const topics: Record<string, string[]> = {
+    الصدق: ["صدق", "الصدق", "الكذب", "صادق", "كاذب", "اصدق", "صادقين", "كذب"],
+    الزكاة: ["زكاة", "الزكاة", "صدقة", "زكاه", "الزكاه"],
+    الصلاة: ["صلاة", "الصلاة", "صلي", "صلاه", "الصلاه", "يصلي"],
+    الصوم: ["صوم", "الصوم", "صيام", "رمضان", "صائم"],
+    "بر الوالدين": ["والدين", "الوالدين", "ام", "اب", "بر", "امي", "ابي", "الام", "الاب"]
   }
   
   for (const [topic, keywords] of Object.entries(topics)) {
-    if (keywords.some(keyword => message.includes(keyword))) {
+    if (keywords.some(keyword => normalizedMessage.includes(keyword))) {
+      console.log("[v0] Detected topic:", topic, "from message:", message)
       return topic
     }
   }
+  console.log("[v0] No topic detected from message:", message)
   return null
 }
 
@@ -127,7 +137,12 @@ export function ChatPage() {
     setStreamingContent("")
     
     // Handle hadith topic with video
+    console.log("[v0] Topic detected:", topic)
+    console.log("[v0] HADITH_DATABASE keys:", Object.keys(HADITH_DATABASE))
+    console.log("[v0] Topic in database:", topic ? HADITH_DATABASE[topic] : null)
+    
     if (topic && HADITH_DATABASE[topic]) {
+      console.log("[v0] Starting video playback for topic:", topic)
       setCurrentTopic(topic)
       setVideoUrl(HADITH_DATABASE[topic].videoUrl)
       setCurrentHadith(HADITH_DATABASE[topic].hadith)

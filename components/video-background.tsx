@@ -12,12 +12,16 @@ interface VideoBackgroundProps {
 export function VideoBackground({ videoUrl, isPlaying, onVideoEnd }: VideoBackgroundProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
+  console.log("[v0] VideoBackground render - isPlaying:", isPlaying, "videoUrl:", videoUrl)
+
   useEffect(() => {
+    console.log("[v0] VideoBackground useEffect - isPlaying:", isPlaying, "videoUrl:", videoUrl)
     if (videoRef.current) {
       if (isPlaying && videoUrl) {
+        console.log("[v0] Playing video...")
         videoRef.current.currentTime = 0
-        videoRef.current.play().catch(() => {
-          // Autoplay might be blocked, that's ok
+        videoRef.current.play().catch((err) => {
+          console.log("[v0] Video autoplay blocked:", err)
         })
       } else {
         videoRef.current.pause()
