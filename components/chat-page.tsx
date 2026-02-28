@@ -44,6 +44,7 @@ export function ChatPage() {
     <div className="min-h-screen w-full bg-background flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-4 border-b border-border/30">
+        {/* Right side - Menu & Plus icons */}
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" className="text-foreground hover:bg-secondary">
             <Menu className="w-5 h-5" />
@@ -53,15 +54,21 @@ export function ChatPage() {
           </Button>
         </div>
 
-        <h1 className="text-lg font-semibold text-foreground">حديث</h1>
-
+        {/* Center - Logo */}
         <Image
           src="/images/hadith-logo.png"
           alt="حديث"
-          width={40}
-          height={40}
-          className="object-contain w-auto h-auto"
+          width={60}
+          height={24}
+          className="object-contain"
         />
+
+        {/* Left side - Ask Sheikh button */}
+        <Button 
+          className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-4 py-2 text-sm font-medium"
+        >
+          اسأل الشيخ
+        </Button>
       </header>
 
       {/* Main Content */}
@@ -118,14 +125,7 @@ export function ChatPage() {
         </div>
       </main>
 
-      {/* Ask Sheikh Button */}
-      <div className="fixed top-4 left-4">
-        <Button 
-          className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-4 py-2 text-sm font-medium"
-        >
-          اسأل الشيخ
-        </Button>
-      </div>
+
     </div>
   )
 }
