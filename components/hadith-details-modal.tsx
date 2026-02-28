@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, AnimatePresence } from "framer-motion"
-import { X, BookOpen, Users, Link2, CheckCircle, ScrollText, FileText, ExternalLink } from "lucide-react"
+import { X, BookOpen, Users, Link2, CheckCircle, ScrollText, FileText, ExternalLink, ShieldCheck, ShieldX, ShieldAlert, AlertTriangle, Scale } from "lucide-react"
 import type { HadithData } from "@/types/hadith"
 import { Button } from "@/components/ui/button"
 
@@ -11,8 +11,38 @@ interface HadithDetailsModalProps {
   onClose: () => void
 }
 
+const gradeStyles = {
+  green: {
+    badge: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+    icon: ShieldCheck,
+    gradientFrom: "from-emerald-500/10",
+    border: "border-emerald-500/20",
+  },
+  yellow: {
+    badge: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    icon: AlertTriangle,
+    gradientFrom: "from-amber-500/10",
+    border: "border-amber-500/20",
+  },
+  orange: {
+    badge: "bg-orange-500/20 text-orange-400 border-orange-500/30",
+    icon: ShieldAlert,
+    gradientFrom: "from-orange-500/10",
+    border: "border-orange-500/20",
+  },
+  red: {
+    badge: "bg-red-500/20 text-red-400 border-red-500/30",
+    icon: ShieldX,
+    gradientFrom: "from-red-500/10",
+    border: "border-red-500/20",
+  },
+}
+
 export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsModalProps) {
   if (!hadith) return null
+
+  const style = gradeStyles[hadith.gradeColor] || gradeStyles.green
+  const GradeIcon = style.icon
 
   return (
     <AnimatePresence>
@@ -36,7 +66,7 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
             className="fixed inset-4 md:inset-10 lg:inset-20 bg-gradient-to-br from-card via-card to-secondary/30 border border-primary/20 rounded-3xl z-50 overflow-hidden flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-border/30">
+            <div className="flex items-center justify-between p-6 border-b border-border/30 shrink-0">
               <Button
                 variant="ghost"
                 size="icon"
@@ -61,7 +91,7 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl p-6 border border-primary/20"
+                className={`bg-gradient-to-br ${style.gradientFrom} to-transparent rounded-2xl p-6 border ${style.border}`}
               >
                 <div className="flex items-center gap-2 mb-4">
                   <ScrollText className="w-5 h-5 text-primary" />
@@ -76,15 +106,17 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
+                transition={{ delay: 0.15 }}
                 className="grid grid-cols-2 gap-4"
               >
-                <div className="bg-secondary/50 rounded-xl p-4 border border-border/30">
+                <div className={`bg-secondary/50 rounded-xl p-4 border ${style.border}`}>
                   <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle className="w-4 h-4 text-primary" />
+                    <GradeIcon className="w-4 h-4 text-primary" />
                     <span className="text-sm text-muted-foreground">الدرجة</span>
                   </div>
-                  <p className="text-foreground font-semibold">{hadith.grade}</p>
+                  <span className={`inline-block px-3 py-1 rounded-full text-sm font-bold border ${style.badge}`}>
+                    {hadith.grade}
+                  </span>
                 </div>
                 <div className="bg-secondary/50 rounded-xl p-4 border border-border/30">
                   <div className="flex items-center gap-2 mb-2">
@@ -95,11 +127,27 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
                 </div>
               </motion.section>
 
+              {/* Reason for grade (if weak) */}
+              {hadith.reasonForGrade && (
+                <motion.section
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className={`bg-gradient-to-br ${style.gradientFrom} to-transparent rounded-2xl p-6 border ${style.border}`}
+                >
+                  <div className="flex items-center gap-2 mb-4">
+                    <Scale className="w-5 h-5 text-primary" />
+                    <h3 className="text-lg font-semibold text-foreground">سبب الحكم على الحديث</h3>
+                  </div>
+                  <p className="text-foreground leading-relaxed text-right">{hadith.reasonForGrade}</p>
+                </motion.section>
+              )}
+
               {/* Narrator & Source */}
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+                transition={{ delay: 0.25 }}
                 className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
               >
                 <div className="flex items-center gap-2 mb-4">
@@ -116,7 +164,7 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
+                transition={{ delay: 0.3 }}
                 className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
               >
                 <div className="flex items-center gap-2 mb-4">
@@ -130,7 +178,7 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
+                transition={{ delay: 0.35 }}
                 className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
               >
                 <div className="flex items-center gap-2 mb-4">
@@ -140,32 +188,91 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
                 <p className="text-muted-foreground leading-relaxed text-right text-sm">{hadith.chainOfNarrators}</p>
               </motion.section>
 
+              {/* Jarh wa Ta'deel - Narrators evaluation */}
+              {hadith.narratorsList && hadith.narratorsList.length > 0 && (
+                <motion.section
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
+                >
+                  <div className="flex items-center gap-2 mb-6">
+                    <Scale className="w-5 h-5 text-primary" />
+                    <h3 className="text-lg font-semibold text-foreground">الجرح والتعديل - وصف كل راوي</h3>
+                  </div>
+                  <div className="space-y-4">
+                    {hadith.narratorsList.map((narrator, index) => {
+                      const isThiqa = narrator.grade.includes("ثقة") || narrator.grade.includes("صحابي") || narrator.grade.includes("حافظ")
+                      const isWeak = narrator.grade.includes("ضعيف") || narrator.grade.includes("متروك") || narrator.grade.includes("كذاب") || narrator.grade.includes("منكر")
+                      
+                      return (
+                        <motion.div
+                          key={index}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.4 + index * 0.1 }}
+                          className={`rounded-xl p-4 border ${
+                            isWeak 
+                              ? 'bg-red-950/30 border-red-500/20' 
+                              : isThiqa 
+                                ? 'bg-emerald-950/30 border-emerald-500/20' 
+                                : 'bg-secondary/50 border-border/30'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className={`px-3 py-0.5 rounded-full text-xs font-bold border ${
+                              isWeak 
+                                ? 'bg-red-500/20 text-red-400 border-red-500/30'
+                                : isThiqa 
+                                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                                  : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                            }`}>
+                              {narrator.grade}
+                            </span>
+                            <h4 className="font-bold text-foreground">{narrator.name}</h4>
+                          </div>
+                          {narrator.title && (
+                            <p className="text-xs text-muted-foreground mb-1 text-right">{narrator.title}</p>
+                          )}
+                          <p className="text-sm text-foreground/80 text-right leading-relaxed">{narrator.details}</p>
+                          {narrator.source && (
+                            <p className="text-xs text-primary mt-2 text-right">المصدر: {narrator.source}</p>
+                          )}
+                        </motion.div>
+                      )
+                    })}
+                  </div>
+                </motion.section>
+              )}
+
               {/* Vocabulary */}
-              <motion.section
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-                className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <FileText className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-semibold text-foreground">غريب الحديث</h3>
-                </div>
-                <div className="space-y-3">
-                  {Object.entries(hadith.vocabularyExplanation).map(([word, meaning]) => (
-                    <div key={word} className="flex items-start gap-3">
-                      <span className="text-primary font-bold whitespace-nowrap">{word}:</span>
-                      <span className="text-foreground">{meaning}</span>
-                    </div>
-                  ))}
-                </div>
-              </motion.section>
+              {Object.keys(hadith.vocabularyExplanation).length > 0 && (
+                <motion.section
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                  className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
+                >
+                  <div className="flex items-center gap-2 mb-4">
+                    <FileText className="w-5 h-5 text-primary" />
+                    <h3 className="text-lg font-semibold text-foreground">غريب الحديث</h3>
+                  </div>
+                  <div className="space-y-3">
+                    {Object.entries(hadith.vocabularyExplanation).map(([word, meaning]) => (
+                      <div key={word} className="flex items-start gap-3">
+                        <span className="text-primary font-bold whitespace-nowrap">{word}:</span>
+                        <span className="text-foreground">{meaning}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.section>
+              )}
 
               {/* Books */}
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.7 }}
+                transition={{ delay: 0.6 }}
                 className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
               >
                 <div className="flex items-center gap-2 mb-4">
@@ -188,12 +295,12 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
+                transition={{ delay: 0.7 }}
                 className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
               >
                 <div className="flex items-center gap-2 mb-4">
                   <Users className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-semibold text-foreground">العلماء الذين صححوه</h3>
+                  <h3 className="text-lg font-semibold text-foreground">العلماء الذين حكموا عليه</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {hadith.scholars.map((scholar) => (
@@ -211,7 +318,7 @@ export function HadithDetailsModal({ hadith, isOpen, onClose }: HadithDetailsMod
               <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9 }}
+                transition={{ delay: 0.8 }}
                 className="bg-secondary/30 rounded-2xl p-6 border border-border/30"
               >
                 <div className="flex items-center gap-2 mb-4">

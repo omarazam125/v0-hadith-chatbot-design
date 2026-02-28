@@ -26,8 +26,8 @@ const QUICK_SUGGESTIONS = [
   "اشرح لي هذا الحديث...",
 ]
 
-// Hadith data for demo
-const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> = {
+// Hadith data
+const HADITH_VIDEO_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> = {
   الصدق: {
     videoUrl: "/videos/sidq.mp4",
     hadith: {
@@ -35,9 +35,17 @@ const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> 
       narrator: "عبدالله بن مسعود رضي الله عنه",
       source: "صحيح البخاري (6094)، صحيح مسلم (2607)",
       grade: "صحيح - متفق عليه",
+      gradeColor: "green",
       type: "أحادي صحيح",
       explanation: "يأمر النبي صلى الله عليه وسلم بلزوم الصدق في القول والعمل، ويبين أن الصدق طريق إلى البر الذي يجمع كل خير، والبر طريق إلى الجنة. ومن داوم على الصدق وتحراه كُتب عند الله صديقاً. ثم حذر من الكذب لأنه يقود إلى الفجور والانحراف، والفجور يقود إلى النار.",
-      chainOfNarrators: "حدثنا يحيى بن بُكير قال: حدثنا الليث عن يونس عن ابن شهاب قال: أخبرني عبدالحميد بن عبدالرحمن بن زيد أنّ محمد بن سعد أخبره أنّ أباه قال...",
+      chainOfNarrators: "حدثنا أبو بكر بن أبي شيبة، حدثنا عبدالله بن نمير، عن الأعمش، عن شقيق بن سلمة، عن عبدالله بن مسعود رضي الله عنه عن النبي صلى الله عليه وسلم",
+      narratorsList: [
+        { name: "عبدالله بن مسعود", title: "صحابي جليل", grade: "صحابي", source: "الإصابة في تمييز الصحابة - ابن حجر", details: "من السابقين الأولين إلى الإسلام، وأحد كبار فقهاء الصحابة، خادم رسول الله وصاحب نعليه" },
+        { name: "شقيق بن سلمة (أبو وائل)", title: "تابعي", grade: "ثقة مخضرم", source: "تقريب التهذيب - ابن حجر (رقم 2800)", details: "أدرك النبي صلى الله عليه وسلم ولم يلقه، روى عن كبار الصحابة، وثقه ابن معين وأبو حاتم والنسائي" },
+        { name: "سليمان بن مهران الأعمش", title: "تابعي صغير", grade: "ثقة حافظ", source: "تقريب التهذيب - ابن حجر (رقم 2615)", details: "من أئمة الحديث في الكوفة، وصفه الذهبي بالحافظ الثقة شيخ الإسلام" },
+        { name: "عبدالله بن نمير", title: "محدث", grade: "ثقة", source: "تقريب التهذيب - ابن حجر (رقم 3660)", details: "وثقه أحمد بن حنبل ويحيى بن معين وأبو زرعة الرازي" },
+        { name: "أبو بكر بن أبي شيبة", title: "إمام حافظ", grade: "ثقة حافظ", source: "تقريب التهذيب - ابن حجر (رقم 3918)", details: "صاحب المصنف، من كبار الحفاظ، وثقه الجميع" }
+      ],
       vocabularyExplanation: {
         "البِر": "اسم جامع للخير كله من فعل الطاعات وترك المنكرات",
         "الصِّدِّيق": "الكثير الصدق المبالغ فيه",
@@ -53,7 +61,7 @@ const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> 
       scholars: ["البخاري", "مسلم", "الألباني"],
       links: [
         { title: "الحديث في موقع الدرر السنية", url: "https://dorar.net/hadith" },
-        { title: "شرح الحديث", url: "https://islamweb.net" }
+        { title: "شرح الحديث في إسلام ويب", url: "https://islamweb.net" }
       ]
     }
   },
@@ -64,9 +72,15 @@ const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> 
       narrator: "أبو موسى الأشعري رضي الله عنه",
       source: "صحيح البخاري (6022)، صحيح مسلم (1008)",
       grade: "صحيح - متفق عليه",
+      gradeColor: "green",
       type: "أحادي صحيح",
       explanation: "يبين النبي صلى الله عليه وسلم أن الصدقة واجبة على كل مسلم، وليست محصورة في المال فقط. فمن لم يجد مالاً يعمل بيده ويتصدق من كسبه. ومن لم يستطع يعين المحتاج. ومن لم يستطع فليفعل المعروف ويكف عن الشر، وهذا بحد ذاته صدقة.",
-      chainOfNarrators: "حدثنا مسدد قال: حدثنا يحيى عن الأعمش قال: حدثني أبو صالح عن أبي موسى رضي الله عنه عن النبي صلى الله عليه وسلم...",
+      chainOfNarrators: "حدثنا مسدد قال: حدثنا يحيى عن الأعمش قال: حدثني أبو صالح عن أبي موسى رضي الله عنه عن النبي صلى الله عليه وسلم",
+      narratorsList: [
+        { name: "أبو موسى الأشعري", title: "صحابي جليل", grade: "صحابي", source: "الإصابة - ابن حجر", details: "عبدالله بن قيس الأشعري، والي البصرة والكوفة، من فقهاء الصحابة وقرائهم" },
+        { name: "أبو صالح ذكوان السمان", title: "تابعي", grade: "ثقة ثبت", source: "تقريب التهذيب - ابن حجر (رقم 1841)", details: "من كبار التابعين، روى عن أبي هريرة وأبي موسى وغيرهم، وثقه الجميع" },
+        { name: "سليمان الأعمش", title: "تابعي صغير", grade: "ثقة حافظ", source: "تقريب التهذيب (رقم 2615)", details: "من أئمة الحديث في الكوفة، وثقه الأئمة" },
+      ],
       vocabularyExplanation: {
         "المَلهوف": "المظلوم المستغيث أو المحتاج الذي أصابته مصيبة",
         "المعروف": "كل ما عُرف من طاعة الله والإحسان إلى الناس",
@@ -80,32 +94,128 @@ const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> 
       scholars: ["البخاري", "مسلم", "الألباني", "ابن حجر العسقلاني"],
       links: [
         { title: "الحديث في موقع الدرر السنية", url: "https://dorar.net/hadith" },
-        { title: "شرح الحديث", url: "https://islamweb.net" }
+        { title: "شرح الحديث في إسلام ويب", url: "https://islamweb.net" }
       ]
     }
   }
 }
 
-function detectTopic(message: string): string | null {
-  const normalizedMessage = message
+// Scenario 3 & 4: Grade check database (no video)
+const HADITH_GRADE_DATABASE: Record<string, HadithData> = {
+  "الصدق يهدي": {
+    text: "عليكم بالصِّدْقِ؛ فإنَّ الصِّدْقَ يَهْدِي إلى البِرِّ، وإنَّ البِرَّ يَهْدِي إلى الجنةِ، وما يزالُ الرَّجُلُ يَصْدُقُ ويتحرَّى الصِّدْقَ حتّى يُكْتَبَ عندَ اللهِ صِدِّيقًا، وإِيَّاكُمُ الكَذِبَ؛ فإنَّ الكَذِبَ يَهْدِي إلى الفُجُورِ، وإنَّ الفُجُورَ يَهْدِي إلى النَّارِ، وما يزالُ الرَّجُلُ يَكْذِبُ ويتحرَّى الكَذِبَ حتّى يُكْتَبَ عندَ اللهِ كَذَّابًا",
+    narrator: "عبدالله بن مسعود رضي الله عنه",
+    source: "صحيح البخاري (6094)، صحيح مسلم (2607)",
+    grade: "صحيح - متفق عليه",
+    gradeColor: "green",
+    type: "أحادي صحيح",
+    explanation: "يأمر النبي صلى الله عليه وسلم بلزوم الصدق في القول والعمل، ويبين أن الصدق طريق إلى البر الذي يجمع كل خير، والبر طريق إلى الجنة. ومن داوم على الصدق وتحراه كُتب عند الله صديقاً. ثم حذر من الكذب لأنه يقود إلى الفجور، والفجور يقود إلى النار.",
+    chainOfNarrators: "حدثنا أبو بكر بن أبي شيبة، حدثنا عبدالله بن نمير، عن الأعمش، عن شقيق بن سلمة، عن عبدالله بن مسعود رضي الله عنه عن النبي صلى الله عليه وسلم",
+    narratorsList: [
+      { name: "عبدالله بن مسعود", title: "صحابي جليل", grade: "صحابي", source: "الإصابة في تمييز الصحابة - ابن حجر", details: "من السابقين الأولين إلى الإسلام، وأحد كبار فقهاء الصحابة، خادم رسول الله صلى الله عليه وسلم وصاحب نعليه وسواكه" },
+      { name: "شقيق بن سلمة (أبو وائل)", title: "تابعي كبير", grade: "ثقة مخضرم", source: "تقريب التهذيب - ابن حجر (رقم 2800)", details: "أدرك النبي صلى الله عليه وسلم ولم يلقه، روى عن كبار الصحابة كعمر وعلي وابن مسعود، وثقه ابن معين وأبو حاتم والنسائي والعجلي" },
+      { name: "سليمان بن مهران الأعمش", title: "أبو محمد الكوفي", grade: "ثقة حافظ", source: "تقريب التهذيب - ابن حجر (رقم 2615)", details: "من أئمة الحديث في الكوفة، وصفه الذهبي بشيخ الإسلام والحافظ الكبير، قال عنه يحيى القطان: ثقة ثقة. وقال أحمد: كان منقياً للحديث" },
+      { name: "عبدالله بن نمير الهَمداني", title: "أبو هشام الكوفي", grade: "ثقة", source: "تقريب التهذيب - ابن حجر (رقم 3660)", details: "وثقه أحمد بن حنبل ويحيى بن معين وأبو زرعة الرازي وأبو حاتم الرازي، قال عنه ابن سعد: كان ثقة كثير الحديث" },
+      { name: "أبو بكر بن أبي شيبة", title: "عبدالله بن محمد الكوفي", grade: "ثقة حافظ", source: "تقريب التهذيب - ابن حجر (رقم 3918)", details: "صاحب المصنف، من أكابر الحفاظ، قال ابن حجر: ثقة حافظ صاحب تصانيف. وقال الذهبي: الحافظ الإمام سيد الحفاظ" }
+    ],
+    vocabularyExplanation: {
+      "البِر": "اسم جامع للخير كله من فعل الطاعات وترك المنكرات",
+      "الصِّدِّيق": "الكثير الصدق المبالغ فيه، وهي أعلى مراتب الصدق",
+      "الفُجُور": "الانحراف عن الحق والانبعاث في المعاصي والميل عن الطريق المستقيم",
+      "يتحرَّى": "يقصد ويتعمد ويجتهد في الوصول إليه"
+    },
+    books: [
+      { name: "صحيح البخاري", number: "6094" },
+      { name: "صحيح مسلم", number: "2607" },
+      { name: "سنن أبي داود", number: "4989" },
+      { name: "سنن الترمذي", number: "1971" },
+      { name: "سنن ابن ماجه", number: "46" }
+    ],
+    scholars: ["البخاري", "مسلم", "الألباني", "النووي", "ابن حجر العسقلاني"],
+    links: [
+      { title: "تخريج الحديث في الدرر السنية", url: "https://dorar.net/hadith" },
+      { title: "شرح النووي على صحيح مسلم", url: "https://islamweb.net" },
+      { title: "فتح الباري - ابن حجر", url: "https://islamweb.net" }
+    ]
+  },
+  "اطلبوا العلم": {
+    text: "اطلبوا العِلمَ ولو بالصِّينِ، فإنَّ طلبَ العِلمِ فريضةٌ على كلِّ مُسلِمٍ",
+    narrator: "أنس بن مالك رضي الله عنه",
+    source: "المعجم الأوسط للطبراني، سنن ابن ماجه (224)، شعب الإيمان للبيهقي (1663)",
+    grade: "ضعيف جداً / باطل",
+    gradeColor: "red",
+    type: "ضعيف لا يُحتج به",
+    reasonForGrade: "الحديث ضعيف جداً وحكم عليه ابن حبان بأنه باطل لا أصل له، وذكره ابن الجوزي في الموضوعات. علته الرئيسية: أبو عاتكة طريف بن سليمان، وهو متروك الحديث منكره جداً. ذكره السليماني فيمن عُرف بوضع الحديث. قال البخاري: منكر الحديث. وقال البزار: لا يُعرف أبو العاتكة ولا يُدرى من أين هو فليس لهذا الحديث أصل. وقال العقيلي: لا يُحفظ (ولو بالصين) إلا عن أبي عاتكة وهو متروك الحديث. وقال الألباني: باطل.",
+    explanation: "هذا الحديث اشتهر على ألسنة الناس لكنه ضعيف جداً عند جمهور أهل العلم. مع أن معناه صحيح في الحث على طلب العلم، إلا أنه لا يصح نسبته إلى النبي صلى الله عليه وسلم. والمقصود لو صح: الحث على طلب العلم مهما بعدت المسافة، والصين ذُكرت لبعدها عن جزيرة العرب.",
+    chainOfNarrators: "رواه الحسن بن عطية بن نجيح، عن أبي عاتكة (طريف بن سليمان)، عن أنس بن مالك رضي الله عنه مرفوعاً",
+    narratorsList: [
+      { name: "أنس بن مالك", title: "صحابي جليل - خادم رسول الله", grade: "صحابي", source: "الإصابة - ابن حجر", details: "صحابي جليل خدم رسول الله صلى الله عليه وسلم عشر سنين، آخر الصحابة موتاً بالبصرة" },
+      { name: "أبو عاتكة - طريف بن سليمان", title: "راوٍ مجهول", grade: "ضعيف جداً / متروك", source: "الميزان للذهبي (2/335)، التقريب لابن حجر", details: "قال البخاري: منكر الحديث. قال ابن حبان: منكر الحديث جداً يروي عن أنس ما لا يشبه حديثه. قال العقيلي: متروك الحديث. ذكره السليماني فيمن عُرف بوضع الحديث. قال ابن معين: لا أعرفه. قال البزار: لا يُعرف ولا يُدرى من أين هو. هو العلة الرئيسية في هذا الحديث" },
+      { name: "الحسن بن عطية بن نجيح", title: "راوٍ", grade: "ثقة", source: "تقريب التهذيب - ابن حجر", details: "وثقه النسائي وابن حبان، لكنه تفرد بهذا الحديث عن أبي عاتكة، ونص الحاكم والخطيب على تفرده به" }
+    ],
+    vocabularyExplanation: {
+      "الصِّين": "ذُكرت لبعدها الشديد عن جزيرة العرب، كناية عن أقصى مكان",
+      "فريضة": "واجب لازم على كل مسلم ومسلمة"
+    },
+    books: [
+      { name: "سنن ابن ماجه", number: "224" },
+      { name: "المعجم الأوسط للطبراني", number: "235" },
+      { name: "شعب الإيمان للبيهقي", number: "1663" },
+      { name: "الموضوعات لابن الجوزي", number: "1/215" },
+      { name: "الكامل في ضعفاء الرجال لابن عدي", number: "4/118" }
+    ],
+    scholars: ["ابن حبان (باطل)", "ابن الجوزي (موضوع)", "البخاري (منكر)", "الألباني (باطل)", "البيهقي (ضعيف)", "الذهبي (ضعيف)"],
+    links: [
+      { title: "تحقيق الحديث في شبكة الألوكة", url: "https://www.alukah.net/sharia/0/52341/" },
+      { title: "حكم الألباني - السلسلة الضعيفة (416)", url: "https://dorar.net/hadith" },
+      { title: "ميزان الاعتدال للذهبي", url: "https://islamweb.net" }
+    ]
+  }
+}
+
+function normalizeArabic(text: string): string {
+  return text
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/[ؤ]/g, 'و')
     .replace(/[ئ]/g, 'ي')
     .replace(/[ة]/g, 'ه')
     .replace(/[\u064B-\u065F]/g, '')
+}
+
+// Detect topic for video scenarios (1 & 2)
+function detectVideoTopic(message: string): string | null {
+  const n = normalizeArabic(message)
   
   const topics: Record<string, string[]> = {
-    الصدقة: ["صدقه", "الصدقه", "صدقة", "الصدقة", "تصدق", "يتصدق", "متصدق"],
-    الصدق: ["صدق", "الصدق", "الكذب", "صادق", "كاذب", "اصدق", "صادقين", "كذب"],
-    الزكاة: ["زكاة", "الزكاة", "زكاه", "الزكاه"],
-    الصلاة: ["صلاة", "الصلاة", "صلي", "صلاه", "الصلاه", "يصلي"],
-    الصوم: ["صوم", "الصوم", "صيام", "رمضان", "صائم"],
-    "بر الوالدين": ["والدين", "الوالدين", "ام", "اب", "بر", "امي", "ابي", "الام", "الاب"]
+    الصدقة: ["صدقه", "الصدقه", "تصدق", "يتصدق", "متصدق"],
+    الصدق: ["صدق", "الصدق", "الكذب", "صادق", "كاذب"],
+  }
+  
+  // Don't match grade-check queries
+  if (n.includes("مرتبه") || n.includes("مرتبة") || n.includes("صحه") || n.includes("صحة") || n.includes("يهدي") || n.includes("اطلبوا") || n.includes("الصين") || n.includes("ولو")) {
+    return null
   }
   
   for (const [topic, keywords] of Object.entries(topics)) {
-    if (keywords.some(keyword => normalizedMessage.includes(keyword))) {
+    if (keywords.some(keyword => n.includes(keyword))) {
       return topic
+    }
+  }
+  return null
+}
+
+// Detect specific hadith for grade-check scenarios (3 & 4)
+function detectGradeQuery(message: string): string | null {
+  const n = normalizeArabic(message)
+  
+  const gradeQueries: Record<string, string[]> = {
+    "الصدق يهدي": ["الصدق يهدي", "يهدي الى البر", "يهدي إلى البر", "مرتبه حديث الصدق", "مرتبة حديث الصدق", "صحه حديث الصدق", "صحة حديث الصدق"],
+    "اطلبوا العلم": ["اطلبوا العلم", "العلم ولو بالصين", "العلم ولو في الصين", "ولو بالصين"],
+  }
+  
+  for (const [key, keywords] of Object.entries(gradeQueries)) {
+    if (keywords.some(keyword => n.includes(normalizeArabic(keyword)))) {
+      return key
     }
   }
   return null
@@ -152,7 +262,8 @@ export function ChatPage() {
     if (!inputValue.trim() || isLoading) return
 
     const userMessage = inputValue.trim()
-    const topic = detectTopic(userMessage)
+    const videoTopic = detectVideoTopic(userMessage)
+    const gradeQuery = detectGradeQuery(userMessage)
     
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -164,27 +275,51 @@ export function ChatPage() {
     setIsLoading(true)
     setStreamingContent("")
     
-    // If topic found, show video and searching animation
-    if (topic && HADITH_DATABASE[topic]) {
-      setSearchingTopic(topic)
-      setVideoUrl(HADITH_DATABASE[topic].videoUrl)
+    // Scenario 1 & 2: Topic with video
+    if (videoTopic && HADITH_VIDEO_DATABASE[videoTopic]) {
+      setSearchingTopic(videoTopic)
+      setVideoUrl(HADITH_VIDEO_DATABASE[videoTopic].videoUrl)
       setIsVideoPlaying(true)
       setIsSearching(true)
       
-      // After 2 seconds, show hadith card as part of a new message
       setTimeout(() => {
         setIsSearching(false)
-        const hadithData = HADITH_DATABASE[topic].hadith
+        const hadithData = HADITH_VIDEO_DATABASE[videoTopic].hadith
         const assistantMsg: Message = {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `وجدت لك حديثاً صحيحاً عن ${topic}! اضغط على بطاقة الحديث لمعرفة التفاصيل الكاملة.`,
+          content: `وجدت لك حديثاً عن ${videoTopic}! اضغط على بطاقة الحديث لمعرفة التفاصيل الكاملة.`,
           hadith: hadithData,
           showHadithCard: true
         }
         setMessages(prev => [...prev, assistantMsg])
         setIsLoading(false)
       }, 2500)
+      
+      return
+    }
+    
+    // Scenario 3 & 4: Grade check (no video)
+    if (gradeQuery && HADITH_GRADE_DATABASE[gradeQuery]) {
+      setSearchingTopic("مرتبة الحديث")
+      setIsSearching(true)
+      
+      setTimeout(() => {
+        setIsSearching(false)
+        const hadithData = HADITH_GRADE_DATABASE[gradeQuery]
+        const isWeak = hadithData.gradeColor === "red" || hadithData.gradeColor === "orange"
+        const assistantMsg: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: isWeak 
+            ? `هذا الحديث ${hadithData.grade}. اضغط على البطاقة لمعرفة أسباب الضعف وتفاصيل الجرح والتعديل لكل راوٍ.`
+            : `هذا الحديث ${hadithData.grade}. اضغط على البطاقة لمعرفة تفاصيل السند والجرح والتعديل لكل راوٍ في السلسلة.`,
+          hadith: hadithData,
+          showHadithCard: true
+        }
+        setMessages(prev => [...prev, assistantMsg])
+        setIsLoading(false)
+      }, 2000)
       
       return
     }

@@ -1,11 +1,22 @@
+export interface NarratorInfo {
+  name: string
+  title: string
+  grade: string
+  source: string
+  details: string
+}
+
 export interface HadithData {
   text: string
   narrator: string
   source: string
   grade: string
+  gradeColor: "green" | "red" | "yellow" | "orange"
   type: string
   explanation: string
   chainOfNarrators: string
+  narratorsList?: NarratorInfo[]
+  reasonForGrade?: string
   vocabularyExplanation: Record<string, string>
   books: { name: string; number: string }[]
   scholars: string[]
