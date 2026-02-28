@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 
 interface UseTypewriterOptions {
   phrases: string[]
@@ -15,15 +15,23 @@ export function useTypewriter({
   deletingSpeed = 50,
   pauseDuration = 2000,
 }: UseTypewriterOptions) {
+  // Ensure phrases is always a valid array
+  const validPhrases = useMemo(() => {
+    if (!phrases || !Array.isArray(phrases) || phrases.length === 0) {
+      return [""]
+    }
+    return phrases
+  }, [phrases])
+
   const [currentText, setCurrentText] = useState("")
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
 
-  const currentPhrase = phrases[currentPhraseIndex]
+  const currentPhrase = validPhrases[currentPhraseIndex] || ""
 
   const typeCharacter = useCallback(() => {
-    if (isPaused) return
+    if (isPaused || !currentPhrase) return
 
     if (!isDeleting) {
       // Typing
@@ -44,16 +52,17 @@ export function useTypewriter({
       } else {
         // Finished deleting, move to next phrase
         setIsDeleting(false)
-        setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length)
+        setCurrentPhraseIndex((prev) => (prev + 1) % validPhrases.length)
       }
     }
-  }, [currentText, currentPhrase, isDeleting, isPaused, pauseDuration, phrases.length])
+  }, [currentText, currentPhrase, isDeleting, isPaused, pauseDuration, validPhrases.length])
 
   useEffect(() => {
+    if (!currentPhrase) return
     const speed = isDeleting ? deletingSpeed : typingSpeed
     const timer = setTimeout(typeCharacter, speed)
     return () => clearTimeout(timer)
-  }, [typeCharacter, isDeleting, deletingSpeed, typingSpeed])
+  }, [typeCharacter, isDeleting, deletingSpeed, typingSpeed, currentPhrase])
 
   return currentText
 }
