@@ -3,8 +3,6 @@
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import { Menu, Plus, Mic, Paperclip, Send } from "lucide-react"
-import { useChat } from "@ai-sdk/react"
-import { DefaultChatTransport } from "ai"
 import { motion, AnimatePresence } from "framer-motion"
 import { useTypewriter } from "@/hooks/use-typewriter"
 import { Button } from "@/components/ui/button"
@@ -23,12 +21,12 @@ const PLACEHOLDER_PHRASES = [
 ]
 
 const QUICK_SUGGESTIONS = [
-  "أعطني حديث عن الصدق",
+  "كيف أؤدي الزكاة؟ وما هي أحاديثها؟",
   "تحقق من صحة هذا الحديث...",
   "اشرح لي هذا الحديث...",
 ]
 
-// Hadith data for demo (matches API)
+// Hadith data for demo
 const HADITH_DATABASE: Record<string, { videoUrl: string; hadith: HadithData }> = {
   الصدق: {
     videoUrl: "/videos/sidq.mp4",
@@ -78,8 +76,15 @@ function detectTopic(message: string): string | null {
   return null
 }
 
+interface Message {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+}
+
 export function ChatPage() {
   const [inputValue, setInputValue] = useState("")
+  const [messages, setMessages] = useState<Message[]>([])
   const [currentTopic, setCurrentTopic] = useState<string | null>(null)
   const [currentHadith, setCurrentHadith] = useState<HadithData | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -87,6 +92,8 @@ export function ChatPage() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [showHadithCard, setShowHadithCard] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [streamingContent, setStreamingContent] = useState("")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const placeholderText = useTypewriter({
@@ -96,23 +103,30 @@ export function ChatPage() {
     pauseDuration: 2500,
   })
 
-  const { messages, sendMessage, status } = useChat({
-    transport: new DefaultChatTransport({ api: '/api/chat' }),
-  })
-
-  const isLoading = status === 'streaming' || status === 'submitted'
-
   // Scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages, isSearching, showHadithCard])
+  }, [messages, isSearching, showHadithCard, streamingContent])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!inputValue.trim() || isLoading) return
 
-    const topic = detectTopic(inputValue)
+    const userMessage = inputValue.trim()
+    const topic = detectTopic(userMessage)
     
+    // Add user message
+    const userMsg: Message = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: userMessage
+    }
+    setMessages(prev => [...prev, userMsg])
+    setInputValue("")
+    setIsLoading(true)
+    setStreamingContent("")
+    
+    // Handle hadith topic with video
     if (topic && HADITH_DATABASE[topic]) {
       setCurrentTopic(topic)
       setVideoUrl(HADITH_DATABASE[topic].videoUrl)
@@ -121,15 +135,78 @@ export function ChatPage() {
       setIsSearching(true)
       setShowHadithCard(false)
 
-      // Start searching animation for 2 seconds
+      // Show searching animation
       setTimeout(() => {
         setIsSearching(false)
         setShowHadithCard(true)
       }, 2000)
     }
 
-    sendMessage({ text: inputValue })
-    setInputValue("")
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [...messages, userMsg].map(m => ({
+            role: m.role,
+            content: m.content
+          }))
+        })
+      })
+
+      if (!response.body) throw new Error('No response body')
+      
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let fullContent = ''
+      
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        
+        const text = decoder.decode(value, { stream: true })
+        const lines = text.split('\n')
+        
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6).trim()
+            if (data === '[DONE]') continue
+            
+            try {
+              const parsed = JSON.parse(data)
+              if (parsed.type === 'text-delta' && parsed.delta) {
+                fullContent += parsed.delta
+                setStreamingContent(fullContent)
+              }
+            } catch {
+              // Skip invalid JSON
+            }
+          }
+        }
+      }
+      
+      // Add assistant message
+      if (fullContent) {
+        const assistantMsg: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: fullContent
+        }
+        setMessages(prev => [...prev, assistantMsg])
+        setStreamingContent("")
+      }
+    } catch (error) {
+      console.error('[v0] Chat error:', error)
+      // Add error message
+      const errorMsg: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: 'عذراً، حدث خطأ. حاول مرة أخرى.'
+      }
+      setMessages(prev => [...prev, errorMsg])
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleSuggestionClick = (suggestion: string) => {
@@ -142,14 +219,6 @@ export function ChatPage() {
 
   const handleHadithClick = () => {
     setIsModalOpen(true)
-  }
-
-  // Extract text from message parts
-  const getMessageText = (message: typeof messages[0]) => {
-    return message.parts
-      ?.filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-      .map((p) => p.text)
-      .join('') || ''
   }
 
   return (
@@ -194,10 +263,11 @@ export function ChatPage() {
 
         {/* Main Content */}
         <main className="flex-1 flex flex-col px-4 pb-4 overflow-hidden">
-          {/* Messages Area */}
+          {/* Messages Area - Takes remaining space */}
           <div className="flex-1 overflow-y-auto py-4 space-y-4">
+            {/* Empty State */}
             <AnimatePresence mode="wait">
-              {messages.length === 0 && !isSearching && (
+              {messages.length === 0 && !isSearching && !streamingContent && (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -205,13 +275,13 @@ export function ChatPage() {
                   className="h-full flex items-center justify-center"
                 >
                   <p className="text-muted-foreground text-center">
-                    ابدأ بسؤال عن الأحاديث النبوية الشريفة
+                    مرحباً بك! أنا عمر، جاهز لأجاوبك على أي سؤال يخص الأحاديث الشريفة
                   </p>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* User & Assistant Messages */}
+            {/* Messages */}
             {messages.map((message) => (
               <motion.div
                 key={message.id}
@@ -226,10 +296,23 @@ export function ChatPage() {
                       : 'bg-secondary/50 text-foreground border border-border/30'
                   }`}
                 >
-                  <p className="text-right leading-relaxed">{getMessageText(message)}</p>
+                  <p className="text-right leading-relaxed whitespace-pre-wrap">{message.content}</p>
                 </div>
               </motion.div>
             ))}
+
+            {/* Streaming Message */}
+            {streamingContent && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex justify-end"
+              >
+                <div className="max-w-[85%] rounded-2xl px-4 py-3 bg-secondary/50 text-foreground border border-border/30">
+                  <p className="text-right leading-relaxed whitespace-pre-wrap">{streamingContent}</p>
+                </div>
+              </motion.div>
+            )}
 
             {/* Searching Animation */}
             <AnimatePresence>
@@ -257,27 +340,8 @@ export function ChatPage() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Area */}
-          <div className="w-full max-w-2xl mx-auto space-y-4">
-            {/* Quick Suggestions - Only show when no messages */}
-            {messages.length === 0 && !isSearching && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex flex-col items-center gap-3"
-              >
-                {QUICK_SUGGESTIONS.map((suggestion, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleSuggestionClick(suggestion)}
-                    className="px-6 py-3 bg-secondary/30 hover:bg-secondary/50 border border-border/30 rounded-full text-muted-foreground hover:text-foreground transition-all duration-200 text-sm"
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-
+          {/* Input Area - Fixed at bottom */}
+          <div className="w-full max-w-2xl mx-auto space-y-4 pt-4">
             {/* Input Box */}
             <form onSubmit={handleSubmit} className="relative">
               <div className="bg-secondary/50 backdrop-blur-sm border border-border/50 rounded-2xl p-4">
@@ -300,30 +364,51 @@ export function ChatPage() {
                       size="icon"
                       className="text-muted-foreground hover:text-foreground hover:bg-secondary"
                     >
-                      <Mic className="w-5 h-5" />
+                      <Paperclip className="w-5 h-5" />
                     </Button>
-                    
+                  </div>
+
+                  <div className="flex items-center gap-2">
                     <Button 
                       type="button" 
                       variant="ghost" 
                       size="icon"
                       className="text-muted-foreground hover:text-foreground hover:bg-secondary"
                     >
-                      <Paperclip className="w-5 h-5" />
+                      <Mic className="w-5 h-5" />
+                    </Button>
+
+                    <Button
+                      type="submit"
+                      size="icon"
+                      disabled={!inputValue.trim() || isLoading}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full disabled:opacity-50"
+                    >
+                      <Send className="w-4 h-4" />
                     </Button>
                   </div>
-
-                  <Button
-                    type="submit"
-                    size="icon"
-                    disabled={!inputValue.trim() || isLoading}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full disabled:opacity-50"
-                  >
-                    <Send className="w-4 h-4" />
-                  </Button>
                 </div>
               </div>
             </form>
+
+            {/* Quick Suggestions - Below input */}
+            {messages.length === 0 && !isSearching && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex flex-col items-center gap-3"
+              >
+                {QUICK_SUGGESTIONS.map((suggestion, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleSuggestionClick(suggestion)}
+                    className="px-6 py-3 bg-secondary/30 hover:bg-secondary/50 border border-border/30 rounded-full text-muted-foreground hover:text-foreground transition-all duration-200 text-sm"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </motion.div>
+            )}
           </div>
         </main>
       </div>
